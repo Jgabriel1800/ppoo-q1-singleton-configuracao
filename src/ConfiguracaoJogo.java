@@ -1,9 +1,11 @@
 /**
  * Modela o arquivo de configuração do jogo (config.ini).
- * Cada linha "Chave=Valor" do arquivo vira um atributo tipado,
- * para que outros componentes acessem os campos individualmente.
+ * Padrão Singleton: existe uma única instância em toda a aplicação.
  */
 public class ConfiguracaoJogo {
+
+    // Única instância (criada só quando alguém pedir pela primeira vez)
+    private static ConfiguracaoJogo instancia;
 
     private long appId;
     private String userName;
@@ -21,7 +23,19 @@ public class ConfiguracaoJogo {
     private boolean waitForExit;
     private boolean noOperation;
 
-    // Getters: acesso individual aos campos (pedido no enunciado)
+    // Construtor privado: ninguém de fora consegue dar "new ConfiguracaoJogo()"
+    private ConfiguracaoJogo() {
+        System.out.println(">> Criando a instância de ConfiguracaoJogo");
+    }
+
+    // Ponto global de acesso
+    public static ConfiguracaoJogo getInstance() {
+        if (instancia == null) {
+            instancia = new ConfiguracaoJogo();
+        }
+        return instancia;
+    }
+
     public long getAppId() { return appId; }
     public String getUserName() { return userName; }
     public String getLanguage() { return language; }
