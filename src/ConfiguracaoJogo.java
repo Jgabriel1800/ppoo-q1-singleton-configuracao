@@ -10,9 +10,6 @@ public class ConfiguracaoJogo {
 
     private static final String ARQUIVO = "config.ini";
 
-    // Única instância (criada só quando alguém pedir pela primeira vez)
-    private static ConfiguracaoJogo instancia;
-
     private long appId;
     private String userName;
     private String language;
@@ -78,12 +75,20 @@ public class ConfiguracaoJogo {
         }
     }
 
+    // AJUSTE: a versão "if (instancia == null) instancia = new ..." não é
+    // segura com chamadas simultâneas: duas threads podem passar pelo if ao
+    // mesmo tempo e o arquivo seria lido duas vezes (duas instâncias!).
+    // Usamos o idioma "Initialization-on-demand holder": a JVM só carrega a
+    // classe Holder na primeira chamada de getInstance() e garante que a
+    // inicialização de uma classe acontece uma única vez, sem precisar de
+    // synchronized em toda chamada (continua lazy e rápido).
+    private static class Holder {
+        private static final ConfiguracaoJogo INSTANCIA = new ConfiguracaoJogo();
+    }
+
     // Ponto global de acesso
     public static ConfiguracaoJogo getInstance() {
-        if (instancia == null) {
-            instancia = new ConfiguracaoJogo();
-        }
-        return instancia;
+        return Holder.INSTANCIA;
     }
 
     public long getAppId() { return appId; }

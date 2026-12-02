@@ -1,6 +1,21 @@
 public class Main {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws InterruptedException {
+        // Simula vários componentes pedindo a configuração AO MESMO TEMPO
+        Thread[] componentes = new Thread[5];
+        for (int i = 0; i < componentes.length; i++) {
+            final int id = i;
+            componentes[i] = new Thread(() -> {
+                ConfiguracaoJogo c = ConfiguracaoJogo.getInstance();
+                System.out.println("Componente " + id + " usando idioma: "
+                        + c.getLanguage() + " (instância " + System.identityHashCode(c) + ")");
+            });
+            componentes[i].start();
+        }
+        for (Thread t : componentes) t.join();
+
         ConfiguracaoJogo config = ConfiguracaoJogo.getInstance();
+        System.out.println("Mesma instância? " + (config == ConfiguracaoJogo.getInstance()));
+        System.out.println();
 
         System.out.println("===== Configuração do jogo =====");
         System.out.println("AppId            = " + config.getAppId());
