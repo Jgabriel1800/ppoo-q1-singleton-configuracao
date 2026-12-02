@@ -2,7 +2,13 @@
  * Modela o arquivo de configuração do jogo (config.ini).
  * Padrão Singleton: existe uma única instância em toda a aplicação.
  */
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+
 public class ConfiguracaoJogo {
+
+    private static final String ARQUIVO = "config.ini";
 
     // Única instância (criada só quando alguém pedir pela primeira vez)
     private static ConfiguracaoJogo instancia;
@@ -25,7 +31,41 @@ public class ConfiguracaoJogo {
 
     // Construtor privado: ninguém de fora consegue dar "new ConfiguracaoJogo()"
     private ConfiguracaoJogo() {
-        System.out.println(">> Criando a instância de ConfiguracaoJogo");
+        System.out.println(">> Lendo o arquivo " + ARQUIVO + " (só deve acontecer uma vez)");
+        carregar(ARQUIVO);
+    }
+
+    // Lê o arquivo linha a linha e preenche os atributos
+    private void carregar(String caminho) {
+        try (BufferedReader leitor = new BufferedReader(new FileReader(caminho))) {
+            String linha;
+            while ((linha = leitor.readLine()) != null) {
+                String[] partes = linha.split("=");
+                atribuir(partes[0].trim(), partes[1].trim());
+            }
+        } catch (IOException e) {
+            throw new RuntimeException("Erro ao ler " + caminho, e);
+        }
+    }
+
+    private void atribuir(String chave, String valor) {
+        switch (chave) {
+            case "AppId":            appId = Long.parseLong(valor); break;
+            case "UserName":         userName = valor; break;
+            case "Language":         language = valor; break;
+            case "Offline":          offline = valor.equals("1"); break;
+            case "AutoDLC":          autoDLC = valor.equals("1"); break;
+            case "BuildId":          buildId = Long.parseLong(valor); break;
+            case "DLCName":          dlcName = valor; break;
+            case "UpdateDB":         updateDB = valor.equals("1"); break;
+            case "Signature":        signature = valor; break;
+            case "WindowInfo":       windowInfo = valor; break;
+            case "LVWindowInfo":     lvWindowInfo = valor; break;
+            case "ApplicationPath":  applicationPath = valor; break;
+            case "WorkingDirectory": workingDirectory = valor; break;
+            case "WaitForExit":      waitForExit = valor.equals("1"); break;
+            case "NoOperation":      noOperation = valor.equals("1"); break;
+        }
     }
 
     // Ponto global de acesso
