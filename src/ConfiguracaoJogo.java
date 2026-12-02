@@ -40,8 +40,18 @@ public class ConfiguracaoJogo {
         try (BufferedReader leitor = new BufferedReader(new FileReader(caminho))) {
             String linha;
             while ((linha = leitor.readLine()) != null) {
-                String[] partes = linha.split("=");
-                atribuir(partes[0].trim(), partes[1].trim());
+                // AJUSTE: split("=") quebrava em dois casos do arquivo:
+                //  - "WorkingDirectory=" (valor vazio) -> split devolve 1 só
+                //    elemento e partes[1] lança ArrayIndexOutOfBoundsException;
+                //  - "WindowInfo=...AAA=" (Base64 termina com '=') -> o '='
+                //    final era descartado e o valor ficava corrompido.
+                // Solução: separar apenas no PRIMEIRO '='.
+                if (linha.isBlank()) continue;
+                int pos = linha.indexOf('=');
+                if (pos < 0) continue; // linha sem chave=valor é ignorada
+                String chave = linha.substring(0, pos).trim();
+                String valor = linha.substring(pos + 1).trim();
+                atribuir(chave, valor);
             }
         } catch (IOException e) {
             throw new RuntimeException("Erro ao ler " + caminho, e);
