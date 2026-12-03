@@ -30,4 +30,4 @@ java -cp out Main        # rodar a partir da raiz do repositório (onde está o 
 3. **Separação pelo primeiro `=`** — o `split("=")` quebrava com `WorkingDirectory=` (vazio) e cortava o `=` final do Base64 de `WindowInfo`.
 4. **Holder idiom** — torna o Singleton seguro para threads sem `synchronized`.
 
-A evolução completa está no histórico de commits. O uso de IA está documentado em [IA.md](IA.md).
+A evolução completa está no histórico de commits. Os prompts usados com a IA estão em [prompts.md](prompts.md).
